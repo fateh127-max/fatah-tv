@@ -139,12 +139,96 @@
     });
   }
 
+
+  // ---------- World TV (free channels by country, iptv-org public playlists) ----------
+  var PREM = /\b(bein|osn|mbc|rotana|ssc|sky (sports|cinema|movies|atlantic|one|showcase|max|news(?! arabia))|hbo|cinemax|showtime|starz|fox|espn|dazn|canal\+|movistar|eurosport|bt sport|tnt|disney|nick(elodeon)?|cartoon ?network|boomerang|discovery|nat ?geo|national geographic|amc|paramount|sony|zee|colors|star (plus|gold|sports|movies|world|life|bharat|jalsha|maa|vijay|pravah)|art (aflam|hekayat|cinema|movies)|shahid|al ?kass|ad sports|dubai sports|supersport|setanta|arena sport|sportv|cnn|bbc|itv|channel 4|e4|dave|sky|astro|hotstar|viu|tvb|now tv)\b/i;
+  var BADHOST = /(bozztv|freem3u|iptvcat|tangotv|pishow|mcquack|cdn-redge|contaboserver|vodu\.store|ghaasiflu|starmenajo|andam\.uk|app-live\.org|host247|xyz$|\.online$|\.tk$|\.ml$|\.ga$|\.cf$|ddns|duckdns|no-ip|myftp)/i;
+  var BADGROUP = /(sport|xxx|adult)/i;
+  var countryCache = {};
+
+  function hostOf(u) { var m = /^[a-z]+:\/\/([^\/:?#]+)/i.exec(u); return m ? m[1] : ""; }
+  function keepChannel(c) {
+    var h = hostOf(c.u);
+    if (!h || /^\d+\.\d+\.\d+\.\d+$/.test(h) || BADHOST.test(h)) return false;
+    if (/\[(Geo-blocked|Not 24\/7)\]/.test(c.n)) return false;
+    if (BADGROUP.test(c.g) || PREM.test(c.n)) return false;
+    if (profile && profile.kids && !/(kids|animation|education|family)/i.test(c.g)) return false;
+    return true;
+  }
+  function parseM3U(text) {
+    var out = [], lines = text.split(/\r?\n/), seen = {};
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (l.indexOf("#EXTINF") !== 0) continue;
+      var url = "";
+      for (var j = i + 1; j < lines.length; j++) { var t = lines[j].trim(); if (t && t[0] !== "#") { url = t; break; } }
+      var g = (/group-title="([^"]*)"/.exec(l) || [])[1] || "General";
+      var logo = (/tvg-logo="([^"]*)"/.exec(l) || [])[1] || "";
+      var name = l.substring(l.lastIndexOf(",") + 1).trim();
+      var c = { n: name, g: g.split(";")[0] || "General", u: url, logo: logo };
+      var key = name.replace(/\s*\(.*$/, "").toLowerCase();
+      if (!url || seen[key] || !keepChannel(c)) continue;
+      seen[key] = 1; out.push(c);
+    }
+    return out;
+  }
+
+  function renderWorld() {
+    var g = $("#countryGrid"); if (g.children.length) return;
+    (window.COUNTRIES || []).forEach(function (c) {
+      var b = el("button", "cty f", '<span class="fl">' + c.f + "</span><span>" + c.n + "</span>");
+      b.onclick = function () { openCountry(c); };
+      g.appendChild(b);
+    });
+  }
+
+  function wTile(ch) {
+    var b = el("button", "wch f");
+    var clean = ch.n.replace(/\s*\(\d+[pi]\)/, "");
+    if (ch.logo) {
+      var im = new Image(); im.loading = "lazy"; im.src = ch.logo;
+      im.onerror = function () { im.replaceWith(el("div", "ini", clean.charAt(0))); };
+      b.appendChild(im);
+    } else b.appendChild(el("div", "ini", clean.charAt(0)));
+    b.appendChild(el("div", "nm", clean));
+    b.onclick = function () { play({ title: clean, sub: "Live · " + ch.g, url: ch.u, live: true, world: true }); };
+    return b;
+  }
+
+  var currentCountry = null;
+  function openCountry(c) {
+    currentCountry = c;
+    showPage("country");
+    $("#ctyTitle").textContent = c.f + "  " + c.n;
+    var box = $("#ctyGroups"); box.innerHTML = "";
+    var st = $("#ctyStatus"); st.textContent = "Loading channels…";
+    var done = function (list) {
+      if (currentCountry !== c) return;
+      if (!list.length) { st.textContent = "No free channels found for this country."; return; }
+      st.textContent = list.length + " free channels";
+      var groups = {};
+      list.slice(0, 400).forEach(function (ch) { (groups[ch.g] = groups[ch.g] || []).push(ch); });
+      Object.keys(groups).sort().forEach(function (k) {
+        box.appendChild(el("h2", null, k + " (" + groups[k].length + ")"));
+        var grid = el("div", "wgrid"); groups[k].forEach(function (ch) { grid.appendChild(wTile(ch)); }); box.appendChild(grid);
+      });
+      focusEl(firstIn("#ctyGroups"));
+    };
+    if (countryCache[c.c]) return done(countryCache[c.c]);
+    fetch("https://iptv-org.github.io/iptv/countries/" + c.c + ".m3u")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { countryCache[c.c] = parseM3U(t); done(countryCache[c.c]); })
+      .catch(function () { if (currentCountry === c) st.textContent = "Could not load the channel list. Check the internet and try again."; });
+  }
+
   // ---------- Pages ----------
   var currentPage = "home";
   function showPage(id) {
     currentPage = id;
     document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("on", p.id === id); });
-    document.querySelectorAll("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === id); });
+    var navId = id === "country" ? "world" : id;
+    document.querySelectorAll("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === navId); });
+    if (id === "world") renderWorld();
     $("#" + id).scrollTop = 0;
   }
   document.querySelectorAll("#nav button").forEach(function (b) {
@@ -188,10 +272,15 @@
       var fb = cur.fallback; closePlayer();
       toast("Live stream unavailable — opening the official YouTube channel");
       B.openYouTube(fb);
-    } else { msg("This video can't be played right now."); }
+    } else {
+      msg("This channel is offline right now.");
+      setTimeout(function () { if (cur) closePlayer(); }, 2500);
+    }
   }
 
+  var lastFocus = null;
   function play(item) {
+    lastFocus = document.activeElement;
     cur = item; msg("Loading…");
     $("#pTitle").textContent = item.title; $("#pSub").textContent = item.sub || "";
     $("#prog").style.display = item.live ? "none" : "block";
@@ -232,7 +321,9 @@
     V.pause(); V.removeAttribute("src"); V.load();
     $("#player").classList.remove("on"); msg(null); B.keepAwake(false);
     var wasMovie = cur && !cur.live; cur = null;
-    if (wasMovie && detailMovie) { focusEl($("#dPlay")); } else { render(); focusEl(firstIn("#" + currentPage)); }
+    if (wasMovie && detailMovie) { focusEl($("#dPlay")); }
+    else if (lastFocus && document.body.contains(lastFocus)) { focusEl(lastFocus); }
+    else { render(); focusEl(firstIn("#" + currentPage)); }
   }
 
   function playerKey(k) {
@@ -320,6 +411,7 @@
   window.fatahBack = function () {
     if (cur) { closePlayer(); return true; }
     if ($("#detail").classList.contains("on")) { closeDetail(); return true; }
+    if (currentPage === "country") { currentCountry = null; showPage("world"); focusEl(firstIn("#world")); return true; }
     if ($("#login").style.display === "none" && currentPage !== "home") {
       showPage("home"); focusEl($("#nav button")); return true;
     }
@@ -342,7 +434,7 @@
     focusEl(box.children[idx]);
   }
   function choose(p) {
-    profile = p; store.set("profile", p.id);
+    profile = p; countryCache = {}; $("#countryGrid").innerHTML = ""; store.set("profile", p.id);
     $("#login").style.display = "none";
     $("#hello").textContent = p.n;
     var h = new Date().getHours();
