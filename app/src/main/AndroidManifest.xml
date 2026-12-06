@@ -26,7 +26,7 @@
     </queries>
 
     <application
-        android:label="Fatah"
+        android:label="Fateh"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
         android:hardwareAccelerated="true"

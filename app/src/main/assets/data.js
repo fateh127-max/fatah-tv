@@ -17,7 +17,7 @@ window.APPS = [
 ];
 
 // Live channels.
-// hls = the broadcaster's own public web stream (played inside Fatah).
+// hls = the broadcaster's own public web stream (played inside Fateh).
 // yt  = the broadcaster's official YouTube channel (opened live in the YouTube app if hls fails or is absent).
 // q   = YouTube search used when no official channel id is listed.
 window.CHANNELS = [
@@ -35,7 +35,7 @@ window.CHANNELS = [
   {n:"Kids — Majid",       a:"ماجد للأطفال",        c:"#f39c12", q:"قناة ماجد للأطفال", g:"yt"}
 ];
 
-// Fatah Movies demo catalogue — openly licensed films only.
+// Fateh Movies demo catalogue — openly licensed films only.
 var GS = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/";
 window.MOVIES = [
   {id:"bbb", c1:"#7cb342", c2:"#1b5e20",  t:"Big Buck Bunny",   y:2008, d:"10 min", cat:["Featured","Animation"], u:GS+"BigBuckBunny.mp4",   img:GS+"images/BigBuckBunny.jpg",
@@ -47,7 +47,7 @@ window.MOVIES = [
   {id:"ed", c1:"#6a1b9a", c2:"#1a237e",   t:"Elephants Dream",  y:2006, d:"11 min", cat:["Animation","Sci-Fi"], u:GS+"ElephantsDream.mp4", img:GS+"images/ElephantsDream.jpg",
    s:"Two men explore a strange, ever-changing mechanical world — the first open movie.", lic:"© Blender Foundation · CC BY 2.5 · orange.blender.org"},
   {id:"bbbh", c1:"#558b2f", c2:"#0b3d2e", t:"Bunny HLS Test", y:2008, d:"10 min", cat:["Streaming tests"], u:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", img:GS+"images/BigBuckBunny.jpg",
-   s:"Same film delivered as adaptive HLS — the format a real Fatah streaming service would use.", lic:"© Blender Foundation · CC BY 3.0 · stream: Mux test streams"},
+   s:"Same film delivered as adaptive HLS — the format a real Fateh streaming service would use.", lic:"© Blender Foundation · CC BY 3.0 · stream: Mux test streams"},
   {id:"blz", c1:"#ef6c00", c2:"#3e2723",  t:"For Bigger Blazes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerBlazes.mp4", img:GS+"images/ForBiggerBlazes.jpg",
    s:"Short sample clip for testing playback quality.", lic:"Google public sample media"},
   {id:"esc", c1:"#00838f", c2:"#0d1b2a",  t:"For Bigger Escapes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerEscapes.mp4", img:GS+"images/ForBiggerEscapes.jpg",

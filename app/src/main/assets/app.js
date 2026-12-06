@@ -76,7 +76,7 @@
   }
 
   function chTile(ch) {
-    var how = ch.hls ? '<span class="live">LIVE</span>Plays in Fatah' : "Opens in YouTube";
+    var how = ch.hls ? '<span class="live">LIVE</span>Plays in Fateh' : "Opens in YouTube";
     var b = el("button", "ch f",
       '<div><div class="nm">' + ch.n + '</div><div class="ar">' + ch.a + '</div></div><div class="tag">' + how + "</div>");
     b.style.setProperty("--c", ch.c);
@@ -321,7 +321,7 @@
     }
   });
 
-  // Back button (called from Android). Return true when handled inside Fatah.
+  // Back button (called from Android). Return true when handled inside Fateh.
   window.fatahBack = function () {
     if (cur) { closePlayer(); return true; }
     if ($("#detail").classList.contains("on")) { closeDetail(); return true; }

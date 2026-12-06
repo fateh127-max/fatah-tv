@@ -1,4 +1,4 @@
-name: Build Fatah APK
+name: Build Fateh APK
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           sudo apt-get install -y -q imagemagick fonts-dejavu-core >/dev/null
           mkdir -p app/src/main/res/drawable-xhdpi app/src/main/res/mipmap-xhdpi
           convert -size 320x180 gradient:'#163a2c'-'#050b08' \
-            -font DejaVu-Sans-Bold -pointsize 66 -fill '#d4af37' -gravity center -annotate +0-6 'FATAH' \
+            -font DejaVu-Sans-Bold -pointsize 66 -fill '#d4af37' -gravity center -annotate +0-6 'FATEH' \
             -font DejaVu-Sans -pointsize 18 -fill '#9fb3aa' -gravity south -annotate +0+18 'TV' \
             app/src/main/res/drawable-xhdpi/banner.png
           convert -size 96x96 xc:none -fill '#0f2a20' -draw 'roundrectangle 0,0 95,95 20,20' \
@@ -48,16 +48,16 @@ jobs:
         run: gradle :app:assembleRelease --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk Fatah.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Fateh.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Fatah-apk
-          path: Fatah.apk
+          name: Fateh-apk
+          path: Fateh.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Fatah TV v1.0.${{ github.run_number }}
-          files: Fatah.apk
+          name: Fateh TV v1.0.${{ github.run_number }}
+          files: Fateh.apk
