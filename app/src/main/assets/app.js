@@ -60,6 +60,33 @@
     return b;
   }
 
+  // ---------- Favourites ----------
+  function favKey() { return "fav_" + (profile ? profile.id : "x"); }
+  function favs() { return store.get(favKey(), []); }
+  function isFav(u) { return favs().some(function (f) { return f.u === u; }); }
+  function toggleFav(item) {
+    var list = favs(), i = -1;
+    list.forEach(function (f, k) { if (f.u === item.u) i = k; });
+    if (i >= 0) { list.splice(i, 1); toast("Removed from favourites"); }
+    else { list.unshift(item); toast("★ Added to favourites"); }
+    store.set(favKey(), list);
+    document.querySelectorAll('[data-fu]').forEach(function (b) { b.classList.toggle("fav", isFav(b.getAttribute("data-fu"))); });
+    renderFavRow();
+  }
+  function favTile(f) {
+    if (f.kind === "ch") {
+      var ch = null; (window.CHANNELS || []).forEach(function (c) { if ((c.hls || c.q) === f.u) ch = c; });
+      if (ch) { var t = chTile(ch); t.style.flex = "0 0 360px"; return t; }
+    }
+    var t2 = wTile({ n: f.n, g: f.g, u: f.u, logo: f.logo }); t2.style.flex = "0 0 260px"; return t2;
+  }
+  function renderFavRow() {
+    var r = $("#homeFav"); if (!r) return;
+    var list = favs(); r.innerHTML = "";
+    $("#favTitle").style.display = list.length ? "block" : "none";
+    list.forEach(function (f) { r.appendChild(favTile(f)); });
+  }
+
   // ---------- Live TV ----------
   function ytUrl(ch) {
     if (ch.yt) return "https://www.youtube.com/channel/" + ch.yt + "/live";
@@ -81,7 +108,10 @@
     var b = el("button", "ch f",
       '<div><div class="nm">' + ch.n + '</div><div class="ar">' + ch.a + '</div></div><div class="tag">' + how + "</div>");
     b.style.setProperty("--c", ch.c);
+    var key = ch.hls || ch.q;
+    b.setAttribute("data-fu", key); if (isFav(key)) b.classList.add("fav");
     b.onclick = function () { openChannel(ch); };
+    b.onhold = function () { toggleFav({ kind: "ch", u: key, n: ch.n, g: ch.g }); };
     return b;
   }
 
@@ -122,6 +152,7 @@
     var ha = $("#homeApps"); ha.innerHTML = ""; apps.slice(0, 8).forEach(function (a) { ha.appendChild(appTile(a)); });
     var aa = $("#allApps"); aa.innerHTML = ""; apps.forEach(function (a) { var t = appTile(a); t.style.flex = "none"; t.style.width = "100%"; aa.appendChild(t); });
 
+    renderFavRow();
     var chs = channelsFor();
     var hl = $("#homeLive"); hl.innerHTML = "";
     chs.filter(function (c) { return c.hls && c.g !== "quran"; }).slice(0, 10)
@@ -166,7 +197,7 @@
       var logo = (/tvg-logo="([^"]*)"/.exec(l) || [])[1] || "";
       var name = l.substring(l.lastIndexOf(",") + 1).trim();
       var c = { n: name, g: g.split(";")[0] || "General", u: url, logo: logo };
-      var key = name.replace(/\s*\(.*$/, "").toLowerCase();
+      var key = name.replace(/\s*\(\d+[pi]\)/, "").toLowerCase();
       if (!url || seen[key] || !keepChannel(c)) continue;
       seen[key] = 1; out.push(c);
     }
@@ -191,9 +222,39 @@
       b.appendChild(im);
     } else b.appendChild(el("div", "ini", clean.charAt(0)));
     b.appendChild(el("div", "nm", clean));
+    b.setAttribute("data-fu", ch.u); if (isFav(ch.u)) b.classList.add("fav");
     b.onclick = function () { play({ title: clean, sub: "Live · " + ch.g, url: ch.u, live: true, world: true }); };
+    b.onhold = function () { toggleFav({ kind: "w", u: ch.u, n: ch.n, g: ch.g, logo: ch.logo }); };
     return b;
   }
+
+  // ---------- Search (all countries) ----------
+  var allIndex = null, allLoading = false;
+  function loadIndex(cb) {
+    if (allIndex) return cb(allIndex);
+    $("#srchStatus").textContent = "Loading the world channel list (first time only)…";
+    if (allLoading) return; allLoading = true;
+    fetch("https://iptv-org.github.io/iptv/index.m3u")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { allIndex = parseM3U(t); allLoading = false; cb(allIndex); })
+      .catch(function () { allLoading = false; $("#srchStatus").textContent = "Could not load the channel list. Check the internet and try again."; });
+  }
+  function runSearch() {
+    var q = $("#srchBox").value.trim().toLowerCase();
+    var box = $("#srchResults"); box.innerHTML = "";
+    if (q.length < 2) { $("#srchStatus").textContent = "Type at least 2 letters, then press OK."; return; }
+    var local = (window.CHANNELS || []).filter(function (c) { return (c.n + " " + c.a).toLowerCase().indexOf(q) >= 0; });
+    local.forEach(function (c) { box.appendChild(chTile(c)); });
+    loadIndex(function (list) {
+      var hits = list.filter(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; }).slice(0, 60);
+      hits.forEach(function (c) { box.appendChild(wTile(c)); });
+      var n = local.length + hits.length;
+      $("#srchStatus").textContent = n ? n + " channels found — hold OK on a channel to add it to favourites." : "No free channels found for “" + q + "”.";
+      var first = box.querySelector(".f"); if (first) focusEl(first);
+    });
+  }
+  $("#srchGo").onclick = runSearch;
+  $("#srchBox").onclick = function () { $("#srchBox").focus(); };
 
   var currentCountry = null;
   function openCountry(c) {
@@ -368,9 +429,9 @@
       if (er.top < pr.top + 20) page.scrollTop -= pr.top - er.top + 120;
     }
   }
-  function move(dir) {
+  function move(dir, from) {
     var els = focusables(); if (!els.length) return;
-    var c = document.activeElement;
+    var c = from || document.activeElement;
     if (els.indexOf(c) < 0) { focusEl(els[0]); return; }
     var r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var best = null, bs = Infinity;
@@ -391,20 +452,37 @@
     if (best) focusEl(best);
   }
 
+  var okDown = 0, okHeld = false;
   document.addEventListener("keydown", function (ev) {
     var k = ev.key;
     if (k === "Unidentified" && ev.keyCode === 23) k = "Enter";
     if (cur) {
       if (["Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].indexOf(k) >= 0) {
-        ev.preventDefault(); playerKey(k === " " ? "Enter" : k);
+        ev.preventDefault(); if (!ev.repeat) playerKey(k === " " ? "Enter" : k);
       }
+      return;
+    }
+    var a = document.activeElement;
+    if (a && a.tagName === "INPUT") {
+      if (k === "Enter") { ev.preventDefault(); a.blur(); runSearch(); }
+      else if (k === "ArrowDown" || k === "ArrowUp") { ev.preventDefault(); a.blur(); move(k, a); }
       return;
     }
     if (/^Arrow/.test(k)) { ev.preventDefault(); move(k); }
     else if (k === "Enter") {
-      var a = document.activeElement;
-      if (a && a.classList.contains("f")) { ev.preventDefault(); a.click(); }
+      ev.preventDefault();
+      if (!ev.repeat) { okDown = Date.now(); okHeld = false; }
+      else if (!okHeld && Date.now() - okDown > 700 && a && a.onhold) { okHeld = true; a.onhold(); }
     }
+  });
+  document.addEventListener("keyup", function (ev) {
+    var k = ev.key;
+    if (k === "Unidentified" && ev.keyCode === 23) k = "Enter";
+    if (k !== "Enter" || cur || !okDown) return;
+    var a = document.activeElement, held = okHeld; okDown = 0; okHeld = false;
+    if (held) return;
+    if (a && a.tagName === "INPUT") return;
+    if (a && a.classList.contains("f")) a.click();
   });
 
   // Back button (called from Android). Return true when handled inside Fateh.
