@@ -109,7 +109,6 @@ h2{font-size:30px;font-weight:500;margin:26px 0 18px;color:var(--gold2)}
   <nav id="nav">
     <button class="f on" data-p="home">Home</button>
     <button class="f" data-p="live">Live TV</button>
-    <button class="f" data-p="movies">Movies</button>
     <button class="f" data-p="apps">My Apps</button>
   </nav>
   <div class="right"><div id="clock">--:--</div><div id="wx">Amman</div></div>
@@ -119,25 +118,16 @@ h2{font-size:30px;font-weight:500;margin:26px 0 18px;color:var(--gold2)}
   <section class="page on" id="home">
     <div class="hero">
       <h1 id="greet">Welcome, <b>Fateh</b></h1>
-      <p>Your apps, live channels and movies in one place. Use the arrows to move, OK to open, Back to return.</p>
+      <p>Your apps and free live TV channels in one place. Use the arrows to move, OK to open, Back to return.</p>
     </div>
     <h2>My apps</h2><div class="row" id="homeApps"></div>
     <h2>Live now</h2><div class="row" id="homeLive"></div>
-    <h2 id="cwTitle" style="display:none">Continue watching</h2><div class="row" id="homeCW"></div>
-    <h2>Fateh Movies</h2><div class="row" id="homeMovies"></div>
+    <h2>Quran &amp; religious</h2><div class="row" id="homeQuran"></div>
   </section>
 
   <section class="page" id="live">
-    <h2>News — official live streams</h2><div class="grid" id="liveNews"></div>
-    <h2>Jordan, Saudi &amp; family — via YouTube</h2><div class="grid" id="liveYT"></div>
-  </section>
-
-  <section class="page" id="movies">
-    <div class="hero" style="height:240px">
-      <h1>Fateh <b>Movies</b></h1>
-      <p>Streaming-platform prototype. Demo catalogue of openly licensed films (Blender Foundation, CC BY).</p>
-    </div>
-    <div id="movieRows"></div>
+    <div id="liveGroups"></div>
+    <p class="note" style="margin:10px 6px 30px">Free-to-air channels from the broadcasters' own public streams. If a stream is offline, Fateh opens the channel on YouTube.</p>
   </section>
 
   <section class="page" id="apps">

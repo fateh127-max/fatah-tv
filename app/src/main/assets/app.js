@@ -63,6 +63,7 @@
   // ---------- Live TV ----------
   function ytUrl(ch) {
     if (ch.yt) return "https://www.youtube.com/channel/" + ch.yt + "/live";
+    if (!ch.q) ch.q = ch.n + " live";
     return "https://www.youtube.com/results?search_query=" + encodeURIComponent(ch.q || ch.n + " live");
   }
 
@@ -86,7 +87,7 @@
 
   function channelsFor() {
     var all = window.CHANNELS || [];
-    if (profile && profile.kids) return all.filter(function (c) { return /Kids|Quran/.test(c.n); });
+    if (profile && profile.kids) return all.filter(function (c) { return c.g === "kids" || c.g === "quran" || c.g === "docs"; });
     return all;
   }
 
@@ -123,24 +124,18 @@
 
     var chs = channelsFor();
     var hl = $("#homeLive"); hl.innerHTML = "";
-    chs.slice(0, 6).forEach(function (c) { var t = chTile(c); t.style.flex = "0 0 360px"; hl.appendChild(t); });
-    var ln = $("#liveNews"); ln.innerHTML = ""; var ly = $("#liveYT"); ly.innerHTML = "";
-    chs.forEach(function (c) { (c.g === "news" ? ln : ly).appendChild(chTile(c)); });
+    chs.filter(function (c) { return c.hls && c.g !== "quran"; }).slice(0, 10)
+      .forEach(function (c) { var t = chTile(c); t.style.flex = "0 0 360px"; hl.appendChild(t); });
+    var hq = $("#homeQuran"); hq.innerHTML = "";
+    chs.filter(function (c) { return c.g === "quran"; })
+      .forEach(function (c) { var t = chTile(c); t.style.flex = "0 0 360px"; hq.appendChild(t); });
 
-    var mv = moviesFor();
-    var hm = $("#homeMovies"); hm.innerHTML = ""; mv.slice(0, 6).forEach(function (m) { hm.appendChild(mvCard(m)); });
-
-    var cw = store.get(progressKey(), {});
-    var cwList = mv.filter(function (m) { var p = cw[m.id]; return p && p.t > 20 && p.t < p.dur - 20; });
-    var hc = $("#homeCW"); hc.innerHTML = ""; cwList.forEach(function (m) { hc.appendChild(mvCard(m)); });
-    $("#cwTitle").style.display = cwList.length ? "block" : "none";
-
-    var rows = $("#movieRows"); rows.innerHTML = "";
-    (window.MOVIE_ROWS || []).forEach(function (cat) {
-      var items = mv.filter(function (m) { return m.cat.indexOf(cat) >= 0; });
+    var lg = $("#liveGroups"); lg.innerHTML = "";
+    (window.CHANNEL_GROUPS || []).forEach(function (g) {
+      var items = chs.filter(function (c) { return c.g === g.id; });
       if (!items.length) return;
-      rows.appendChild(el("h2", null, cat));
-      var r = el("div", "row"); items.forEach(function (m) { r.appendChild(mvCard(m)); }); rows.appendChild(r);
+      lg.appendChild(el("h2", null, g.t));
+      var grid = el("div", "grid"); items.forEach(function (c) { grid.appendChild(chTile(c)); }); lg.appendChild(grid);
     });
   }
 
