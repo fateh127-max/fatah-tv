@@ -1,0 +1,62 @@
+name: Build Fatah APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Add hls.js player library
+        run: |
+          npm pack hls.js@1.5.20 --silent
+          tar -xzf hls.js-1.5.20.tgz
+          cp package/dist/hls.min.js app/src/main/assets/hls.min.js
+
+      - name: Make icon and TV banner
+        run: |
+          sudo apt-get install -y -q imagemagick fonts-dejavu-core >/dev/null
+          mkdir -p app/src/main/res/drawable-xhdpi app/src/main/res/mipmap-xhdpi
+          convert -size 320x180 gradient:'#163a2c'-'#050b08' \
+            -font DejaVu-Sans-Bold -pointsize 66 -fill '#d4af37' -gravity center -annotate +0-6 'FATAH' \
+            -font DejaVu-Sans -pointsize 18 -fill '#9fb3aa' -gravity south -annotate +0+18 'TV' \
+            app/src/main/res/drawable-xhdpi/banner.png
+          convert -size 96x96 xc:none -fill '#0f2a20' -draw 'roundrectangle 0,0 95,95 20,20' \
+            -font DejaVu-Sans-Bold -pointsize 62 -fill '#d4af37' -gravity center -annotate +0+2 'F' \
+            app/src/main/res/mipmap-xhdpi/ic_launcher.png
+
+      - name: Build APK
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk Fatah.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fatah-apk
+          path: Fatah.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Fatah TV v1.0.${{ github.run_number }}
+          files: Fatah.apk
