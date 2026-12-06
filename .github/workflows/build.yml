@@ -26,6 +26,10 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Check JavaScript syntax
+        run: |
+          for f in app/src/main/assets/app.js app/src/main/assets/data.js; do node --check "$f"; done
+
       - name: Add hls.js player library
         run: |
           npm pack hls.js@1.5.20 --silent

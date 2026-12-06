@@ -105,7 +105,7 @@
   function progressKey() { return "cw_" + (profile ? profile.id : "x"); }
 
   function mvCard(m) {
-    var b = el("button", "mv f", '<div class="big">' + m.t + '</div><div class="cap"><small>" + m.y + " · " + m.d + "</small></div>");
+    var b = el("button", "mv f", '<div class="big">' + m.t + '</div><div class="cap"><small>' + m.y + " · " + m.d + "</small></div>");
     b.style.background = posterBg(m);
     var cw = store.get(progressKey(), {})[m.id];
     if (cw && cw.dur) {
