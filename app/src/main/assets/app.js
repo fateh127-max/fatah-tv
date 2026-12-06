@@ -11,6 +11,13 @@
   };
 
   var $ = function (s) { return document.querySelector(s); };
+
+  // Scale the 1920x1080 design to whatever size the TV's browser engine reports.
+  function fit() {
+    var z = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.body.style.zoom = z;
+  }
+  fit(); window.addEventListener("resize", fit);
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -90,11 +97,16 @@
     return all;
   }
 
+  function posterBg(m) {
+    var g = "linear-gradient(135deg," + (m.c1 || "#1e7a55") + " 0%," + (m.c2 || "#0b1a14") + " 100%)";
+    return (m.img ? "url('" + m.img + "') center/cover no-repeat, " : "") + g;
+  }
+
   function progressKey() { return "cw_" + (profile ? profile.id : "x"); }
 
   function mvCard(m) {
-    var b = el("button", "mv f", '<div class="cap">' + m.t + "<small>" + m.y + " · " + m.d + "</small></div>");
-    b.style.backgroundImage = "url('" + m.img + "')";
+    var b = el("button", "mv f", '<div class="big">' + m.t + '</div><div class="cap"><small>" + m.y + " · " + m.d + "</small></div>");
+    b.style.background = posterBg(m);
     var cw = store.get(progressKey(), {})[m.id];
     if (cw && cw.dur) {
       var bar = el("div", "bar"); bar.style.width = Math.min(100, (cw.t / cw.dur) * 100) + "%"; b.appendChild(bar);
@@ -148,7 +160,7 @@
   var detailMovie = null;
   function openDetail(m) {
     detailMovie = m;
-    $("#detail").style.backgroundImage = "url('" + m.img + "')";
+    $("#detail").style.background = posterBg(m);
     $("#dTitle").textContent = m.t;
     $("#dMeta").textContent = m.y + "  ·  " + m.d + "  ·  " + m.cat.join(", ");
     $("#dDesc").textContent = m.s;

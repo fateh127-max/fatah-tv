@@ -38,21 +38,21 @@ window.CHANNELS = [
 // Fatah Movies demo catalogue — openly licensed films only.
 var GS = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/";
 window.MOVIES = [
-  {id:"bbb",  t:"Big Buck Bunny",   y:2008, d:"10 min", cat:["Featured","Animation"], u:GS+"BigBuckBunny.mp4",   img:GS+"images/BigBuckBunny.jpg",
+  {id:"bbb", c1:"#7cb342", c2:"#1b5e20",  t:"Big Buck Bunny",   y:2008, d:"10 min", cat:["Featured","Animation"], u:GS+"BigBuckBunny.mp4",   img:GS+"images/BigBuckBunny.jpg",
    s:"A giant, gentle rabbit takes a comical revenge on three bullying rodents. The classic open animated short.", lic:"© Blender Foundation · CC BY 3.0 · peach.blender.org"},
-  {id:"sin",  t:"Sintel",           y:2010, d:"15 min", cat:["Featured","Animation","Adventure"], u:GS+"Sintel.mp4", img:GS+"images/Sintel.jpg",
+  {id:"sin", c1:"#b71c1c", c2:"#3e2723",  t:"Sintel",           y:2010, d:"15 min", cat:["Featured","Animation","Adventure"], u:GS+"Sintel.mp4", img:GS+"images/Sintel.jpg",
    s:"A lonely young woman searches the world for the baby dragon she once rescued.", lic:"© Blender Foundation · CC BY 3.0 · durian.blender.org"},
-  {id:"tos",  t:"Tears of Steel",   y:2012, d:"12 min", cat:["Featured","Sci-Fi"], u:GS+"TearsOfSteel.mp4", img:GS+"images/TearsOfSteel.jpg",
+  {id:"tos", c1:"#0277bd", c2:"#102027",  t:"Tears of Steel",   y:2012, d:"12 min", cat:["Featured","Sci-Fi"], u:GS+"TearsOfSteel.mp4", img:GS+"images/TearsOfSteel.jpg",
    s:"In a future Amsterdam, scientists try to save the world from robots using a memory from the past.", lic:"© Blender Foundation · CC BY 3.0 · mango.blender.org"},
-  {id:"ed",   t:"Elephants Dream",  y:2006, d:"11 min", cat:["Animation","Sci-Fi"], u:GS+"ElephantsDream.mp4", img:GS+"images/ElephantsDream.jpg",
+  {id:"ed", c1:"#6a1b9a", c2:"#1a237e",   t:"Elephants Dream",  y:2006, d:"11 min", cat:["Animation","Sci-Fi"], u:GS+"ElephantsDream.mp4", img:GS+"images/ElephantsDream.jpg",
    s:"Two men explore a strange, ever-changing mechanical world — the first open movie.", lic:"© Blender Foundation · CC BY 2.5 · orange.blender.org"},
-  {id:"bbbh", t:"Big Buck Bunny (HLS stream test)", y:2008, d:"10 min", cat:["Streaming tests"], u:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", img:GS+"images/BigBuckBunny.jpg",
+  {id:"bbbh", c1:"#558b2f", c2:"#0b3d2e", t:"Bunny HLS Test", y:2008, d:"10 min", cat:["Streaming tests"], u:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", img:GS+"images/BigBuckBunny.jpg",
    s:"Same film delivered as adaptive HLS — the format a real Fatah streaming service would use.", lic:"© Blender Foundation · CC BY 3.0 · stream: Mux test streams"},
-  {id:"blz",  t:"For Bigger Blazes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerBlazes.mp4", img:GS+"images/ForBiggerBlazes.jpg",
+  {id:"blz", c1:"#ef6c00", c2:"#3e2723",  t:"For Bigger Blazes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerBlazes.mp4", img:GS+"images/ForBiggerBlazes.jpg",
    s:"Short sample clip for testing playback quality.", lic:"Google public sample media"},
-  {id:"esc",  t:"For Bigger Escapes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerEscapes.mp4", img:GS+"images/ForBiggerEscapes.jpg",
+  {id:"esc", c1:"#00838f", c2:"#0d1b2a",  t:"For Bigger Escapes", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerEscapes.mp4", img:GS+"images/ForBiggerEscapes.jpg",
    s:"Short sample clip for testing playback quality.", lic:"Google public sample media"},
-  {id:"joy",  t:"For Bigger Joyrides", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerJoyrides.mp4", img:GS+"images/ForBiggerJoyrides.jpg",
+  {id:"joy", c1:"#c2185b", c2:"#311b92",  t:"For Bigger Joyrides", y:2014, d:"15 sec", cat:["Short clips"], u:GS+"ForBiggerJoyrides.mp4", img:GS+"images/ForBiggerJoyrides.jpg",
    s:"Short sample clip for testing playback quality.", lic:"Google public sample media"}
 ];
 window.MOVIE_ROWS = ["Featured","Animation","Sci-Fi","Adventure","Streaming tests","Short clips"];
